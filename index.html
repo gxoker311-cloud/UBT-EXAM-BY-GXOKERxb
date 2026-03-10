@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Gxoker UBT Elite V18</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Montserrat:wght@500;700&family=Pyidaungsu:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root { 
+            --primary: #10b981; 
+            --secondary: #059669; 
+            --neon-green: #34d399;
+            --danger: #ef4444; 
+            --dark: #0f172a;
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: 'Montserrat', 'Pyidaungsu', sans-serif; }
+        body { margin: 0; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; color: #fff; background: #0f172a; }
+
+        /* 🟢 Login Screen */
+        #login-screen { position: fixed; inset: 0; z-index: 5000; display: flex; align-items: center; justify-content: center; padding: 15px; background: radial-gradient(circle at center, #1e293b, #0f172a); }
+        .glass-card { background: rgba(30, 41, 59, 0.95); border: 1px solid var(--primary); border-radius: 20px; width: 100%; max-width: 380px; overflow: hidden; box-shadow: 0 0 20px rgba(16, 185, 129, 0.2); }
+        input[type="text"] { width: 100%; padding: 14px; border-radius: 10px; border: 1px solid var(--primary); background: rgba(255,255,255,0.05); color: #fff; font-size: 15px; margin-top: 10px; outline: none; }
+        .start-btn { width: 100%; padding: 18px; border: none; background: linear-gradient(90deg, var(--primary), var(--secondary)); color: #fff; font-weight: 700; cursor: pointer; font-size: 16px; text-transform: uppercase; letter-spacing: 1px; }
+
+        /* 🔵 Exam Screen */
+        #exam-screen { display: none; flex-direction: column; height: 100dvh; background: #f8fafc; color: #1e293b; }
+        .ubt-header { display: flex; background: #000; color: #fff; height: 50px; z-index: 10; border-bottom: 2px solid var(--primary); }
+        .h-box { flex: 1; border-right: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 10px; font-family: 'Orbitron'; }
+
+        .main-view { display: flex; flex: 1; overflow: hidden; padding: 10px; gap: 10px; }
+        .q-pane { flex: 1.2; position: relative; border-radius: 15px; overflow: hidden; border: 2px solid #e2e8f0; background: #fff; }
+        .q-content-inner { position: relative; z-index: 2; padding: 20px; height: 100%; overflow-y: auto; }
+        .q-text { font-size: 14.5px; line-height: 1.8; font-weight: 700; color: #000; white-space: pre-line; }
+        .q-img { width: 100%; max-width: 300px; border-radius: 10px; margin-bottom: 15px; display: block; margin-left: auto; margin-right: auto; border: 1px solid #eee; }
+
+        /* Answer Pane */
+        .a-pane { flex: 1; background: #fff; border-radius: 15px; padding: 15px; overflow-y: auto; border: 1px solid #e2e8f0; }
+        .ans-item { display: flex; align-items: center; padding: 14px; border-radius: 12px; cursor: pointer; margin-bottom: 10px; font-size: 14px; background: #f1f5f9; border: 1px solid #cbd5e1; color: #334155; font-weight: 600; transition: 0.2s; }
+        .ans-item.selected { background: var(--primary); color: #fff; border-color: var(--primary); transform: translateX(5px); }
+        .ans-num { width: 24px; height: 24px; border: 2px solid currentColor; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 12px; font-size: 12px; flex-shrink: 0; }
+
+        .ubt-footer { display: flex; height: 65px; background: #000; padding: 10px; gap: 10px; }
+        .f-btn { flex: 1; color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; font-weight: bold; font-size: 12px; border-radius: 10px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.05); }
+
+        /* Review Section */
+        #result-screen { position: fixed; inset: 0; z-index: 6000; background: #0f172a; display: none; flex-direction: column; align-items: center; padding: 20px; overflow-y: auto; }
+        .result-card { background: #fff; width: 100%; max-width: 400px; border-radius: 25px; padding: 30px; text-align: center; color: #000; margin-bottom: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
+        .review-item { background: #fff; color: #000; border-radius: 15px; padding: 18px; margin-bottom: 15px; border-left: 8px solid #ddd; width: 100%; max-width: 500px; text-align: left; }
+        .rev-correct { border-left-color: var(--neon-green); }
+        .rev-wrong { border-left-color: var(--danger); }
+        .rev-opt { font-size: 13px; padding: 8px 12px; border-radius: 8px; margin-top: 6px; background: #f8fafc; }
+        .opt-correct { background: #d1fae5; font-weight: 700; border: 1px solid #10b981; color: #065f46; }
+        .opt-user-wrong { background: #fee2e2; border: 1px solid #ef4444; color: #991b1b; }
+
+        @media (max-width: 768px) { .main-view { flex-direction: column; } .q-pane { flex: none; height: 48%; } }
+    </style>
+</head>
+<body>
+
+    <div id="login-screen">
+        <div class="glass-card">
+            <div style="background: #000; padding: 20px; text-align: center; font-family: 'Orbitron'; font-weight: 700; color: var(--primary);">GXOKER UBT EXAM SET-28 </div>
+            <div style="padding: 25px;">
+                <label style="font-size:11px; color:var(--primary); font-weight: bold; letter-spacing: 1px;">CANDIDATE NAME</label>
+                <input type="text" id="c-name" placeholder="Enter Full Name">
+                <div style="display:flex; gap:15px; margin-top:20px; align-items:center;">
+                    <img id="img-prev" src="https://i.imgur.com/edHMTVH.jpeg" style="width:70px; height:90px; border-radius:10px; border:2px solid var(--primary); object-fit:cover;">
+                    <label for="file-input" style="background:var(--primary); padding:10px 15px; border-radius:8px; cursor:pointer; font-size:10px; font-weight: 900; color:#000;">UPLOAD PHOTO</label>
+                    <input type="file" id="file-input" accept="image/*" style="display:none;">
+                </div>
+            </div>
+            <button class="start-btn" id="start-btn">Start</button>
+        </div>
+    </div>
+
+    <div id="exam-screen">
+        <div class="ubt-header">
+            <div class="h-box" id="d-name">CANDIDATE</div>
+            <div class="h-box" id="timer-val" style="color:var(--neon-green); font-size: 14px;">20:00</div>
+            <div class="h-box">UNANSWERED: <span id="rem-count" style="color:var(--danger); margin-left:5px;">20</span></div>
+        </div>
+        <div class="main-view">
+            <div class="q-pane">
+                <div class="q-content-inner" id="q-content"></div>
+            </div>
+            <div class="a-pane" id="ans-list"></div>
+        </div>
+        <div class="ubt-footer">
+            <div class="f-btn" onclick="step(-1)">PREVIOUS</div>
+            <div class="f-btn" onclick="step(1)">NEXT</div>
+            <div class="f-btn" id="sub-btn" style="background:var(--danger); border:none; box-shadow: 0 0 10px rgba(239,68,68,0.3);">SUBMIT TEST</div>
+        </div>
+    </div>
+
+    <div id="result-screen">
+        <div class="result-card">
+            <img id="r-photo" style="width:100px; height:120px; border-radius:12px; border:3px solid var(--primary); object-fit:cover;">
+            <h2 id="r-name" style="margin: 15px 0 5px; font-size: 20px; letter-spacing: -0.5px;">NAME</h2>
+            <div id="res-score" style="font-size:60px; font-weight:900; color:var(--primary); line-height: 1;">0</div>
+            <p style="font-weight:700; color:#64748b; margin-top: 5px;">TOTAL POINTS</p>
+            <button style="width:100%; padding:15px; border-radius:12px; background:var(--dark); color:#fff; border:none; font-weight:bold; cursor:pointer; margin-top:10px;" onclick="location.reload()">RETAKE TEST</button>
+        </div>
+        <div id="review-list" style="width:100%; display:flex; flex-direction:column; align-items:center;"></div>
+    </div>
+
+<script>
+    const questions = [
+        { q: "1. 다음 글이 설명하는 용어는 무엇입니까?\n\n근로자가 한 달 동안 일한 것에 대한 대가로 받는 전체 금액을 말합니다. 여기에는 기본급뿐만 아니라 각종 수당이 포함됩니다.", a: ["월급", "세금", "보험료", "보너스"], c: 0 },
+        { q: "2. 다음은 무엇에 대한 설명입니까?\n\n정부가 근로자의 생활 안정을 위해 고용주에게 최저 수준 이상의 임금을 지급하도록 법으로 강제하는 제도입니다.", a: ["퇴직금제도", "최저임금제", "상여금제도", "실업급여제"], c: 1 },
+        { q: "3. 다음 글이 설명하는 보험은 무엇입니까?\n\n근로자가 업무 중에 부상을 당하거나 질병에 걸렸을 때 치료비와 보상금을 지급하는 보험입니다. 사업주가 전액 부담합니다.", a: ["고용보험", "산재보험", "건강보험", "국민연금"], c: 1 },
+        { q: "4. 다음은 무엇에 대한 설명입니까?\n\n근로자가 1년 이상 계속 근무하고 회사를 그만둘 때, 고용주가 근로자에게 지급해야 하는 일시금입니다.", a: ["월급", "상여금", "퇴직금", "수당"], c: 2 },
+        { q: "5. 다음 글이 설명하는 보험은 무엇입니까?\n\n외국인 근로자가 한국에서 일을 하다가 사망하거나 업무 외적인 사고로 다쳤을 때를 대비해 입국 후 15일 이내에 가입해야 하는 보험입니다.", a: ["귀국비용보험", "상해보험", "고용보험", "산재보험"], c: 1 },
+        { q: "6. 다음은 무엇에 대한 설명입니까?\n\n근로자와 사업주가 근로 시간, 임금, 휴일 등 근로 조건에 대해 합의하고 이를 문서로 작성한 것입니다.", a: ["표준근로계약서", "외국인등록증", "사직서", "이력서"], c: 0 },
+        { q: "7. 다음 글이 설명하는 보험은 무엇입니까?\n\n외국인 근로자가 고국으로 돌아갈 때 필요한 비행기 표값 등을 마련하기 위해 가입하는 보험입니다.", a: ["상해보험", "귀국비용보험", "출국만기보험", "건강보험"], c: 1 },
+        { q: "8. 다음은 무엇에 대한 설명입니까?\n\n정해진 근로 시간(하루 8시간)을 초과하여 일을 했을 때 추가로 받는 임금입니다. 보통 시급의 1.5배를 받습니다.", a: ["기본급", "연장근로수당", "식비", "교통비"], c: 1 },
+        { q: "9. 다음 글이 설명하는 보험은 무엇입니까?\n\n근로자가 실직했을 때 일정 기간 동안 생활비를 지원하고 재취업을 도와주는 보험입니다.", a: ["고용보험", "국민연금", "산재보험", "상해보험"], c: 0 },
+        { q: "10. 다음은 무엇에 대한 설명입니까?\n\n근로자가 일을 하다가 사업장의 폐업이나 고용주의 부당한 대우 등으로 인해 다른 회사로 옮기는 것을 말합니다.", a: ["체류지 변경", "사업장 변경", "비자 연장", "조기 귀국"], c: 1 },
+        { q: "11. 다음 글이 설명하는 보험은 무엇입니까?\n\n노후에 소득이 없을 때를 대비하여 국가가 운영하는 사회 보험으로, 매달 일정 금액을 저축했다가 나중에 연금으로 받는 제도입니다.", a: ["건강보험", "국민연금", "산재보험", "고용보험"], c: 1 },
+        { q: "12. 다음은 무엇에 대한 설명입니까?\n\n월급에서 소득세나 보험료 등을 제외하고 실제로 근로자의 통장에 입금되는 금액을 말합니다.", a: ["세전 급여", "실수령액", "기본급", "총액"], c: 1 },
+        { q: "13. 다음 글이 설명하는 보험은 무엇입니까?\n\n사업주가 외국인 근로자의 퇴직금을 지급하기 위해 의무적으로 가입해야 하는 보험입니다.", a: ["출국만기보험", "임금체불보증보험", "상해보험", "귀국비용보험"], c: 0 },
+        { q: "14. 다음은 무엇에 대한 설명입니까?\n\n근로자가 밤 10시부터 다음 날 새벽 6시 사이에 일을 했을 때 추가로 지급받는 수당입니다.", a: ["연장수당", "야간근로수당", "휴일수당", "연차수당"], c: 1 },
+        { q: "15. 다음 글이 설명하는 보험은 무엇입니까?\n\n근로자가 아프거나 다쳐서 병원에서 치료를 받을 때 병원비의 일부를 국가가 지원해주는 보험입니다.", a: ["산재보험", "국민연금", "건강보험", "고용보험"], c: 2 },
+        { q: "16. 다음은 무엇에 대한 설명입니까?\n\n사업주가 근로자에게 월급을 제때 주지 않았을 때를 대비하여 가입하는 보험입니다.", a: ["임금체불 보증보험", "출국만기보험", "고용보험", "산재보험"], c: 0 },
+        { q: "17. 다음 글이 설명하는 용어는 무엇입니까?\n\n법으로 정해진 1주일 동안의 근무 일수를 다 채운 근로자에게 주어지는 유급 휴일입니다.", a: ["연차 휴가", "주휴일", "공휴일", "병가"], c: 1 },
+        { q: "18. 다음은 무엇에 대한 설명입니까?\n\n회사가 경영 악화로 인해 일시적으로 문을 닫거나 쉬는 상태를 말합니다. 이 기간에도 근로자는 일정 부분의 수당을 받을 수 있습니다.", a: ["폐업", "휴업", "퇴직", "전직"], c: 1 },
+        { q: "19. 다음 글이 설명하는 세금은 무엇입니까?\n\n개인이 얻은 소득에 대하여 국가에 내는 세금으로, 월급을 받을 때 미리 공제됩니다.", a: ["소득세", "주민세", "부가가치세", "재산세"], c: 0 },
+        { q: "20. 다음은 무엇에 대한 설명입니까?\n\n외국인 근로자가 한국에서 합법적으로 머물 수 있는 기간을 말합니다. 이 기간이 지나기 전에 연장 신청을 해야 합니다.", a: ["근로 계약 기간", "체류 기간", "수습 기간", "휴가 기간"], c: 1 }
+    ];
+
+    let idx = 0, userAns = Array(20).fill(null), clock = 1200, timerId, userPhoto = "https://i.imgur.com/edHMTVH.jpeg";
+
+    document.getElementById('file-input').onchange = (e) => {
+        const file = e.target.files[0];
+        if(file) {
+            const reader = new FileReader();
+            reader.onload = (ev) => { userPhoto = ev.target.result; document.getElementById('img-prev').src = userPhoto; };
+            reader.readAsDataURL(file);
+        }
+    };
+
+    document.getElementById('start-btn').onclick = () => {
+        const nameInput = document.getElementById('c-name');
+        if(!nameInput.value.trim()) { alert("နာမည်ထည့်ပါ!"); return; }
+        document.getElementById('login-screen').style.display = 'none';
+        document.getElementById('exam-screen').style.display = 'flex';
+        document.getElementById('d-name').innerText = nameInput.value.toUpperCase();
+        render();
+        timerId = setInterval(() => {
+            clock--;
+            let m = Math.floor(clock/60), s = clock%60;
+            document.getElementById('timer-val').innerText = `${m}:${s<10?'0':''}${s}`;
+            if(clock <= 0) finish();
+        }, 1000);
+    };
+
+    function render() {
+        const qData = questions[idx];
+        document.getElementById('q-content').innerHTML = `
+            <div style="color:var(--primary); font-size:11px; font-weight:700; margin-bottom:15px; letter-spacing: 1px;">PART 18: LABOR & INSURANCE</div>
+            <div class="q-text">${qData.q}</div>`;
+        document.getElementById('ans-list').innerHTML = qData.a.map((opt, i) => `
+            <div class="ans-item ${userAns[idx] === i ? 'selected' : ''}" onclick="pick(${i})">
+                <div class="ans-num">${i+1}</div><div>${opt}</div>
+            </div>`).join('');
+        document.getElementById('rem-count').innerText = 20 - userAns.filter(a => a !== null).length;
+    }
+
+    window.pick = (i) => { userAns[idx] = i; render(); };
+    window.step = (d) => { if(idx+d >= 0 && idx+d < 20) { idx += d; render(); } };
+
+    function finish() {
+        if(!confirm("Submit answers?")) return;
+        clearInterval(timerId);
+        let correctCount = userAns.filter((ans, i) => ans === questions[i].c).length;
+        let score = correctCount * 5;
+        let name = document.getElementById('c-name').value;
+
+        // Google Sheet Submit
+        const FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSfilE8kvN0mDOCv-l7nVvGh96O0CiksENxX5c-cvzcMgxWcMg/formResponse";
+        const formData = new FormData();
+        formData.append("entry.1004290391", name); 
+        formData.append("entry.1442728356", score);
+        fetch(FORM_URL, { method: "POST", mode: "no-cors", body: formData });
+
+        document.getElementById('r-name').innerText = name.toUpperCase();
+        document.getElementById('r-photo').src = userPhoto;
+        document.getElementById('res-score').innerText = score;
+
+        let reviewHtml = questions.map((q, i) => {
+            const isCorrect = userAns[i] === q.c;
+            let optsHtml = q.a.map((opt, oIdx) => {
+                let statusClass = "";
+                if(oIdx === q.c) statusClass = "opt-correct";
+                else if(oIdx === userAns[i]) statusClass = "opt-user-wrong";
+                return `<div class="rev-opt ${statusClass}">${oIdx+1}. ${opt}</div>`;
+            }).join('');
+
+            return `
+                <div class="review-item ${isCorrect ? 'rev-correct' : 'rev-wrong'}">
+                    <div style="font-weight:700; margin-bottom:10px; border-bottom:1px solid #eee; padding-bottom:5px; color:#1e293b;">
+                        QUESTION ${i+1} ${isCorrect ? '✅' : '❌'}
+                    </div>
+                    <div class="q-text" style="font-size:13px; margin-bottom:10px;">${q.q}</div>
+                    ${optsHtml}
+                </div>`;
+        }).join('');
+        
+        document.getElementById('review-list').innerHTML = `<h3 style="color:#fff; font-family:'Orbitron'; margin: 20px 0;">PERFORMANCE REVIEW</h3>${reviewHtml}`;
+        document.getElementById('exam-screen').style.display = 'none';
+        document.getElementById('result-screen').style.display = 'flex';
+    }
+
+    document.getElementById('sub-btn').onclick = finish;
+</script>
+</body>
+</html>
